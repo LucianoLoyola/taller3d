@@ -1,0 +1,9 @@
+pycentauri[server,mcp]==0.9.1
+mcp>=1.2,<2          # pycentauri.mcp todavía usa la API de mcp 1.x
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+trimesh>=4.0
+manifold3d>=2.4
+imageio-ffmpeg
+PyJWT[crypto]>=2.8     # solo para el acceso remoto con Cloudflare Access

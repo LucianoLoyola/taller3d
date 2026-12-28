@@ -1,0 +1,26 @@
+# Secrets: printer IP and access code
+config.json
+
+# Local data (inventory, history, logs, timelapses)
+data/
+*.log
+
+# Generated files
+gcode/
+modelos/subidos/
+*.stl
+*.3mf
+*.gcode
+
+# Third-party calibration models (download them, don't redistribute)
+modelos/calibracion/*_makerworld.stl
+
+# Cloudflare Tunnel: account certificate, tunnel credential and your own settings
+cloudflare/secreto/
+cloudflare/acceso.json
+cloudflare/config.yml
+
+__pycache__/
+*.pyc
+.venv/
+.claude/

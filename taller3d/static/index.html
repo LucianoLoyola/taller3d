@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller 3D</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='4' y='4' width='24' height='24' rx='5' fill='%23f2994a'/><path d='M10 22h12M13 10h6l-3 8z' stroke='%23141414' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<aside class="nav">
+  <div class="brand"><span class="logo"></span>Taller 3D</div>
+  <button data-tab="impresora" class="activo">Impresora</button>
+  <button data-tab="presupuesto">Presupuestar e imprimir</button>
+  <button data-tab="inventario">Inventario</button>
+  <button data-tab="historial">Historial</button>
+  <button data-tab="ajustes">Configuración</button>
+  <div class="conexion" id="conexion"><span class="punto"></span><span>Conectando…</span></div>
+</aside>
+
+<main>
+  <!-- ======================= IMPRESORA ======================= -->
+  <section id="tab-impresora" class="tab activo">
+    <header><h1>Impresora</h1><p class="sub" id="modelo-impresora">Elegoo Centauri Carbon 2</p></header>
+    <div class="grid-impresora">
+      <div class="card camara">
+        <img id="camara" src="/stream" alt="Cámara de la impresora">
+        <div class="camara-vacia" id="camara-vacia">Cámara no disponible</div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="estado-fila">
+            <span class="chip" id="estado-chip">—</span>
+            <span class="muted" id="estado-archivo"></span>
+            <span class="grabando" id="grabando" hidden><span class="rec"></span><span></span></span>
+          </div>
+          <div class="progreso"><div id="progreso-barra"></div></div>
+          <div class="kv">
+            <div><span>Progreso</span><b id="v-progreso">—</b></div>
+            <div><span>Capa</span><b id="v-capa">—</b></div>
+            <div><span>Restante</span><b id="v-restante">—</b></div>
+            <div><span>Velocidad</span><b id="v-velocidad">—</b></div>
+          </div>
+        </div>
+        <div class="card temps">
+          <div><span>Boquilla</span><b id="t-boquilla">—</b></div>
+          <div><span>Cama</span><b id="t-cama">—</b></div>
+          <div><span>Cámara</span><b id="t-camara">—</b></div>
+        </div>
+        <div class="card">
+          <h2 class="etiqueta">Cama (secar filamento)</h2>
+          <div class="fila-cama">
+            <label>°C <input id="cama-temp" type="number" min="0" max="100" step="1" value="55"></label>
+            <label>Horas <input id="cama-horas" type="number" min="0.5" max="24" step="0.5" value="4"></label>
+            <button class="btn primario" id="cama-aplicar">Calentar</button>
+            <button class="btn sutil" id="cama-apagar">Apagar</button>
+          </div>
+          <div class="muted" id="cama-secado">La app mantiene la temperatura y apaga la cama al terminar. Se cancela sola si arranca una impresión.</div>
+        </div>
+        <div class="card acciones">
+          <button class="btn" data-accion="pausar">Pausar</button>
+          <button class="btn" data-accion="reanudar">Reanudar</button>
+          <button class="btn peligro" data-accion="detener">Detener</button>
+          <button class="btn sutil" data-accion="luz_on">Luz on</button>
+          <button class="btn sutil" data-accion="luz_off">Luz off</button>
+        </div>
+        <div class="card">
+          <h2 class="etiqueta">Canvas</h2>
+          <div id="canvas" class="bandejas"><span class="muted">—</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= PRESUPUESTO ======================= -->
+  <section id="tab-presupuesto" class="tab">
+    <header><h1>Presupuestar e imprimir</h1>
+      <p class="sub">Subí un modelo (STL, 3MF, OBJ, STEP, SCAD) o un G-code ya laminado.</p></header>
+    <form id="form-presupuesto" class="card">
+      <label class="drop" id="drop">
+        <input type="file" name="archivo" id="archivo" accept=".stl,.3mf,.obj,.step,.stp,.scad,.gcode" required>
+        <span id="drop-texto">Arrastrá un archivo o hacé clic para elegirlo</span>
+      </label>
+      <div class="campos">
+        <label>Filamento<select name="filamento_id" id="sel-filamento"></select></label>
+        <label>Altura de capa
+          <select name="capa">
+            <option value="0.12">0.12 mm · detalle</option>
+            <option value="0.16">0.16 mm · fino</option>
+            <option value="0.20" selected>0.20 mm · estándar</option>
+            <option value="0.24">0.24 mm · rápido</option>
+            <option value="0.28">0.28 mm · borrador</option>
+          </select></label>
+        <label>Relleno %<input type="number" name="relleno" value="15" min="0" max="100"></label>
+        <label>Cantidad<input type="number" name="cantidad" value="1" min="1"></label>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" name="soportes"> Soportes</label>
+        <label><input type="checkbox" name="brim"> Brim</label>
+        <label><input type="checkbox" name="orientar" checked> Orientar automáticamente</label>
+      </div>
+      <button class="btn primario" type="submit" id="btn-calcular">Calcular presupuesto</button>
+      <p class="muted pequeno">Los G-code y .gcode.3mf ya laminados se analizan tal cual (sirve para piezas multicolor laminadas en ElegooSlicer).</p>
+    </form>
+    <div id="resultado"></div>
+  </section>
+
+  <!-- ======================= INVENTARIO ======================= -->
+  <section id="tab-inventario" class="tab">
+    <header class="con-accion"><div><h1>Inventario de filamento</h1>
+      <p class="sub" id="inv-resumen"></p></div>
+      <button class="btn primario" id="btn-nuevo-fil">Agregar rollo</button></header>
+    <div id="lista-filamentos" class="rollos"></div>
+  </section>
+
+  <!-- ======================= HISTORIAL ======================= -->
+  <section id="tab-historial" class="tab">
+    <header><h1>Historial</h1><p class="sub">Todo lo que imprimió la impresora (también lo lanzado desde su pantalla), con su timelapse.</p></header>
+    <h2 class="etiqueta">Impresiones</h2>
+    <div class="card tabla-wrap"><table id="tabla-impresiones"><tr><td class="vacio">Cargando…</td></tr></table></div>
+    <h2 class="etiqueta">Presupuestos</h2>
+    <div class="card tabla-wrap"><table id="tabla-historial"></table></div>
+  </section>
+
+  <!-- ======================= AJUSTES ======================= -->
+  <section id="tab-ajustes" class="tab">
+    <header><h1>Configuración de costos</h1>
+      <p class="sub">Estos valores alimentan todos los presupuestos. Ajustalos a tus precios reales.</p></header>
+    <form id="form-ajustes" class="card campos-ajustes"></form>
+  </section>
+</main>
+
+<dialog id="dlg-filamento">
+  <form method="dialog" id="form-filamento">
+    <h2 id="dlg-fil-titulo">Agregar rollo</h2>
+    <div class="campos">
+      <label>Marca<input name="marca" placeholder="Elegoo"></label>
+      <label>Material<input name="material" value="PLA" list="materiales" required></label>
+      <label>Color<input name="color_nombre" placeholder="Negro"></label>
+      <label>Color (muestra)<input type="color" name="color_hex" value="#cccccc"></label>
+      <label>Peso del rollo (g)<input type="number" name="peso_inicial_g" value="1000" step="any"></label>
+      <label>Peso restante (g)<input type="number" name="peso_restante_g" value="1000" step="any"></label>
+      <label>Precio por kg<input type="number" name="precio_kg" value="0" step="any" required></label>
+      <label>Densidad (g/cm³)<input type="number" name="densidad" value="1.24" step="0.01"></label>
+      <label class="ancho">Perfil del slicer<select name="perfil_slicer" id="sel-perfil"></select></label>
+      <label>Bandeja Canvas<select name="bandeja">
+        <option value="">Ninguna</option><option value="0">1</option><option value="1">2</option>
+        <option value="2">3</option><option value="3">4</option></select></label>
+      <label class="ancho">Notas<input name="notas"></label>
+    </div>
+    <datalist id="materiales"><option>PLA</option><option>PLA+</option><option>PLA Silk</option>
+      <option>PLA Matte</option><option>PETG</option><option>ABS</option><option>ASA</option>
+      <option>TPU 95A</option><option>PLA-CF</option><option>PETG-CF</option></datalist>
+    <menu>
+      <button class="btn sutil" value="cancelar" formnovalidate>Cancelar</button>
+      <button class="btn primario" value="guardar">Guardar</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="dlg-descontar">
+  <form method="dialog" id="form-descontar">
+    <h2>Descontar del inventario</h2>
+    <p class="muted pequeno" id="desc-info"></p>
+    <div class="campos">
+      <label class="ancho">Rollo<select name="filamento_id" id="desc-rollo" required></select></label>
+      <label>Gramos<input type="number" name="gramos" step="0.1" min="0.1" required></label>
+    </div>
+    <p class="muted pequeno">Los gramos sugeridos son los que informa la impresora para el archivo
+      (proporcionales al tiempo si se canceló). Ajustalos si hace falta.</p>
+    <menu>
+      <button class="btn sutil" value="cancelar" formnovalidate>Cancelar</button>
+      <button class="btn primario" value="descontar">Descontar</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="dlg-video">
+  <form method="dialog">
+    <h2 id="video-titulo">Timelapse</h2>
+    <video id="video" controls autoplay loop playsinline></video>
+    <p class="muted pequeno" id="video-info"></p>
+    <menu>
+      <a class="btn sutil" id="video-descargar" download>Descargar</a>
+      <button class="btn sutil peligro" type="button" id="video-borrar">Borrar</button>
+      <button class="btn primario" value="cerrar">Cerrar</button>
+    </menu>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

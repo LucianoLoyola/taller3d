@@ -1,0 +1,12 @@
+{
+  "host": "192.168.1.XX",
+  "access_code": "CODIGO_DE_LA_PANTALLA",
+  "lan": false,
+  "puerto": 8790,
+  "rutas": {
+    "orcaslicer": "",
+    "openscad": "",
+    "perfiles_elegoo": ""
+  },
+  "acceso_emails": []
+}
